@@ -179,6 +179,21 @@ try {
 		}
 	}
 
+	// A variable of unlimited length cannot be tested in a lookbehind: that expected failure must stay silent, whatever
+	// the wording of the PCRE version. The error handler above does not see it: the prefix collection sets its own, and
+	// what it does not recognize goes to the standard handler of PHP.
+	error_clear_last();
+	$unlimited = new RoutesDumper([
+		route('/devices/{serial:alnum}', 'device'),
+		route('/devices/{serial:alnum}/report', 'deviceReport', ['POST']),
+		route('/files/{name:slug}', 'file'),
+		route('/files/{name:slug}/preview', 'filePreview'),
+		route('/tags/{name:hex}', 'tag'),
+		route('/tags/{name:hex}/items', 'tagItems'),
+	]);
+	$unlimited->getCompiledRoutes();
+	if (($error = error_get_last()) !== null) throw new RuntimeException('Unexpected warning while compiling: ' . $error['message']);
+
 	echo "PASS  Large and chunked matchers preserve captures, integer bounds, method fallbacks and conflicts in memory and cache\n";
 } finally {
 	if (is_file($cacheFile)) unlink($cacheFile);

@@ -1,3 +1,8 @@
+v4.1.1 (2026-12-27)
+----------------------------
+### Fixed
+* **Warning while compiling routes:** Compiling routes that share a variable of unlimited length (`{name:alnum}`, `{name:hex}`...) no longer emits `preg_match(): Compilation failed: length of lookbehind assertion is not limited` with PCRE2 10.43 and later. That failure is expected, it tells that the variable cannot be part of a common prefix, but only the wording of the older PCRE2 versions was silenced. Compiled routes and matching are unchanged.
+
 v4.1.0 (2026-09-24)
 ----------------------------
 ### Added
